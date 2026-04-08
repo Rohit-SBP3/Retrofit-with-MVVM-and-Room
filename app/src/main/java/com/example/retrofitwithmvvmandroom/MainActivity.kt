@@ -2,14 +2,12 @@ package com.example.retrofitwithmvvmandroom
 
 import android.os.Bundle
 import android.util.Log
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.ViewModelProvider
-import com.example.retrofitwithmvvmandroom.api.QuotesService
-import com.example.retrofitwithmvvmandroom.api.RetrofitHelper
-import com.example.retrofitwithmvvmandroom.repository.QuotesRepository
 import com.example.retrofitwithmvvmandroom.viewmodel.QuotesViewModel
 import com.example.retrofitwithmvvmandroom.viewmodel.QuotesViewModelFactory
 
@@ -22,9 +20,7 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
 
-        val quotesService = RetrofitHelper.getInstance().create(QuotesService::class.java)
-
-        val quotesRepository = QuotesRepository(quotesService)
+        val quotesRepository = (application as QuoteApplication).quotesRepository
 
         quotesViewModel = ViewModelProvider(
             this,
@@ -38,6 +34,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         quotesViewModel.quotes.observe(this, {
+            Toast.makeText(this, it.size.toString(), Toast.LENGTH_LONG).show()
             Log.d("Main Activity", it.toString())
         })
 
