@@ -1,0 +1,21 @@
+package com.example.retrofitwithmvvmandroom.viewmodel
+
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.retrofitwithmvvmandroom.models.QuoteItem
+import com.example.retrofitwithmvvmandroom.repository.QuotesRepository
+import kotlinx.coroutines.launch
+
+class QuotesViewModel(private val quotesRepository: QuotesRepository): ViewModel() {
+
+    init {
+        viewModelScope.launch {
+            quotesRepository.getQuotes()
+        }
+    }
+
+    val quotes: LiveData<List<QuoteItem>>
+        get() = quotesRepository.quoteList
+
+}
