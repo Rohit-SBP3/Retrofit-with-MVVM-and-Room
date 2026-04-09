@@ -43,6 +43,9 @@ kotlin{
 
 dependencies {
 
+    // work manager
+    implementation(libs.androidx.work.runtime.ktx)
+
     // livedata and viewmodel
     implementation(libs.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.lifecycle.livedata.ktx)

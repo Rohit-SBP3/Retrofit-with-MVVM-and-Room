@@ -39,5 +39,20 @@ class QuotesRepository(
 
     }
 
+    suspend fun getQuotesFromBackground() {
+
+        val randomNumber = (Math.random() * 10).toInt()
+        // if it returns Json Objects instead of array - we pass pages in getQuotes.
+        val res = quotesService.getQuotes()
+        if (res.isNotEmpty()) {
+            val entities = res.map {
+                QuotesEntity(
+                    author = it.author,
+                    quote = it.quote
+                )
+            }
+            quotesDatabase.quotesDao().insertQuotes(entities)
+        }
+    }
 
 }
