@@ -8,6 +8,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.ViewModelProvider
+import com.example.retrofitwithmvvmandroom.repository.Response
 import com.example.retrofitwithmvvmandroom.viewmodel.QuotesViewModel
 import com.example.retrofitwithmvvmandroom.viewmodel.QuotesViewModelFactory
 
@@ -33,9 +34,17 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
-        quotesViewModel.quotes.observe(this, {
-            Toast.makeText(this, it.size.toString(), Toast.LENGTH_LONG).show()
-            Log.d("Main Activity", it.toString())
+        quotesViewModel.quotes.observe(this, { it ->
+            when(it){
+                is Response.Loading -> {}
+                is Response.Error -> {
+                    Toast.makeText(this, it.errorMessage, Toast.LENGTH_LONG).show()
+                }
+                is Response.Success -> {
+                    Toast.makeText(this, it.data?.size.toString(), Toast.LENGTH_LONG).show()
+                    Log.d("Main Activity", it.data.toString())
+                }
+            }
         })
 
     }

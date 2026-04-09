@@ -14,27 +14,39 @@ class QuotesRepository(
     private val quotesDatabase: QuotesDatabase
 ) {
 
-    private val _quoteList = MutableLiveData<List<QuotesEntity>>()
-    val quoteList: LiveData<List<QuotesEntity>>
+    private val _quoteList = MutableLiveData<Response<List<QuotesEntity>>>()
+    val quoteList: LiveData<Response<List<QuotesEntity>>>
         get() = _quoteList
 
     suspend fun getQuotes() {
 
         if (NetworkUtils.isNetworkAvailable(context = context)) {
-            val res = quotesService.getQuotes()
-            if (res.isNotEmpty()) {
-                val entities = res.map {
-                    QuotesEntity(
-                        author = it.author,
-                        quote = it.quote
-                    )
+            try {
+
+                val res = quotesService.getQuotes()
+                if (res.isNotEmpty()) {
+                    val entities = res.map {
+                        QuotesEntity(
+                            author = it.author,
+                            quote = it.quote
+                        )
+                    }
+                    quotesDatabase.quotesDao().insertQuotes(entities)
+                    _quoteList.postValue(Response.Success(entities))
+                }else{
+                    _quoteList.postValue(Response.Error("API error"))
                 }
-                quotesDatabase.quotesDao().insertQuotes(entities)
-                _quoteList.postValue(entities)
+            } catch (e: Exception) {
+                _quoteList.postValue(Response.Error(e.message.toString()))
             }
         } else {
-            val quotes = quotesDatabase.quotesDao().getQuotes()
-            _quoteList.postValue(quotes)
+            try {
+                val quotes = quotesDatabase.quotesDao().getQuotes()
+                _quoteList.postValue(Response.Success(quotes))
+            } catch (e: Exception) {
+                _quoteList.postValue(Response.Error(e.message.toString()))
+            }
+
         }
 
     }

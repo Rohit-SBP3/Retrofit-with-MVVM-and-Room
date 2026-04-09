@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.retrofitwithmvvmandroom.db.QuotesEntity
 import com.example.retrofitwithmvvmandroom.repository.QuotesRepository
+import com.example.retrofitwithmvvmandroom.repository.Response
 import kotlinx.coroutines.launch
 
 class QuotesViewModel(private val quotesRepository: QuotesRepository) : ViewModel() {
@@ -15,7 +16,7 @@ class QuotesViewModel(private val quotesRepository: QuotesRepository) : ViewMode
         }
     }
 
-    val quotes: LiveData<List<QuotesEntity>>
+    val quotes: LiveData<Response<List<QuotesEntity>>>
         get() = quotesRepository.quoteList
 
 }
